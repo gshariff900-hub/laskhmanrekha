@@ -1,0 +1,921 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#8c52ff" />
+  <title>Lakshman Rekha: GIS Election Check Post Management</title>
+  <link rel="icon" type="image/png" href="assets/logo-512.png" />
+  <link rel="apple-touch-icon" href="assets/logo-180.png" />
+  <meta name="description" content="Mobile-first dual-officer check post inspection, real live Shivamogga Leaflet map, digital signature clearance, Head Officer management, and suspect vehicle broadcast to hotels, mechanics, and petrol pumps." />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4"></script>
+  <link rel="stylesheet" href="css/styles.css" />
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem('shimogaguard_theme') || 'dark';
+        var allowed = { dark: 1, light: 1, command: 1, contrast: 1 };
+        document.documentElement.setAttribute('data-theme', allowed[t] ? t : 'dark');
+      } catch (e) {
+        document.documentElement.setAttribute('data-theme', 'dark');
+      }
+    })();
+  </script>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased">
+
+  <!-- Smart Floating Tooltip (desktop mouse only) -->
+  <div id="smart-popup" role="tooltip" aria-hidden="true"></div>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="fixed bottom-20 md:bottom-4 right-4 left-4 sm:left-auto z-[120] flex flex-col gap-2 sm:max-w-sm pointer-events-none"></div>
+
+  <!-- ========================================================= -->
+  <!-- LOGIN SCREEN                                              -->
+  <!-- ========================================================= -->
+  <div id="login-screen" class="min-h-[100dvh] flex items-center justify-center p-3 sm:p-6">
+    <div class="w-full max-w-4xl grid grid-cols-1 md:grid-cols-12 bg-[var(--card)] border border-[var(--border)] rounded-2xl overflow-hidden shadow-xl">
+      <!-- Left Info Panel -->
+      <div class="md:col-span-5 bg-[var(--content)] border-b md:border-b-0 md:border-r border-[var(--border)] p-5 sm:p-8 flex flex-col justify-between gap-5">
+        <div class="space-y-4">
+          <div class="flex items-center gap-3">
+            <img src="assets/logo-180.png" alt="Lakshman Rekha logo" class="w-12 h-12 rounded-xl shrink-0" />
+            <div>
+              <h1 class="text-xl font-bold tracking-tight text-[var(--foreground)]">Lakshman Rekha</h1>
+              <p class="text-xs text-[var(--muted-foreground)]">Shivamogga District Check Post</p>
+            </div>
+          </div>
+
+          <p class="text-xs sm:text-sm text-[var(--muted-foreground)] leading-relaxed">
+            Mobile-first police check post command with real Shivamogga mapping, Head Officer management, digital signature clearance, and instant suspect broadcast to hotels, mechanics, and petrol pumps.
+          </p>
+
+          <div class="space-y-2 pt-1">
+            <div class="flex items-center gap-2.5 text-xs text-[var(--foreground)]">
+              <span class="w-6 h-6 rounded-lg bg-[var(--card)] border border-[var(--card-border)] flex items-center justify-center text-[var(--primary)] shrink-0">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+              </span>
+              <span>Plate Photo Gate + Vehicle Checklists & Signatures</span>
+            </div>
+            <div class="flex items-center gap-2.5 text-xs text-[var(--foreground)]">
+              <span class="w-6 h-6 rounded-lg bg-[var(--card)] border border-[var(--card-border)] flex items-center justify-center text-[var(--success)] shrink-0">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/></svg>
+              </span>
+              <span>Real Interactive Shivamogga Check Post Map</span>
+            </div>
+            <div class="flex items-center gap-2.5 text-xs text-[var(--foreground)]">
+              <span class="w-6 h-6 rounded-lg bg-[var(--card)] border border-[var(--card-border)] flex items-center justify-center text-[var(--error)] shrink-0">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+              </span>
+              <span>WhatsApp / Call Share to 18 Partners</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quick Demo Credential Fill -->
+        <div class="pt-3 border-t border-[var(--card-border)] space-y-2">
+          <div class="text-[11px] font-semibold uppercase tracking-wide text-[var(--muted-foreground)]">Quick Demo Login</div>
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" data-fill-officer="KA-SMG-101" data-popup="Fill Head Officer CP-01 (SI Rajesh Kumar)"
+              class="tap-target px-2.5 py-2 rounded-xl bg-[var(--card)] border border-[var(--border)] text-left hover:border-[var(--primary)] transition cursor-pointer">
+              <div class="text-xs font-mono font-bold text-[var(--primary)]">KA-SMG-101</div>
+              <div class="text-[11px] text-[var(--muted-foreground)] truncate">Head · CP-01</div>
+            </button>
+            <button type="button" data-fill-officer="KA-SMG-102" data-popup="Fill Head Officer CP-02 (ASI Kavitha Gowda)"
+              class="tap-target px-2.5 py-2 rounded-xl bg-[var(--card)] border border-[var(--border)] text-left hover:border-[var(--primary)] transition cursor-pointer">
+              <div class="text-xs font-mono font-bold text-[var(--primary)]">KA-SMG-102</div>
+              <div class="text-[11px] text-[var(--muted-foreground)] truncate">Head · CP-02</div>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Login Form -->
+      <div class="md:col-span-7 p-5 sm:p-8 flex flex-col justify-center gap-5">
+        <div class="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <h2 class="text-lg font-semibold text-[var(--foreground)]">Officer Sign In</h2>
+            <p class="text-xs text-[var(--muted-foreground)] mt-1">Enter your unique Police Badge ID and password.</p>
+          </div>
+          <label data-popup="Switch app color theme" class="tap-target inline-flex items-center gap-1.5 px-2.5 py-2 rounded-xl bg-[var(--content)] border border-[var(--border)] text-xs text-[var(--foreground)] shrink-0">
+            <svg class="w-3.5 h-3.5 text-[var(--primary)] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/></svg>
+            <select data-theme-select aria-label="Select theme" class="theme-select bg-transparent text-xs font-medium text-[var(--foreground)] focus:outline-none cursor-pointer">
+              <option value="dark">Dark</option>
+              <option value="light">Light</option>
+              <option value="command">Police Navy</option>
+              <option value="contrast">High Contrast</option>
+            </select>
+          </label>
+        </div>
+
+        <form id="login-form" class="space-y-4">
+          <div class="space-y-1.5">
+            <label for="login-id" class="block text-xs font-medium text-[var(--foreground)]">Unique Officer ID</label>
+            <input id="login-id" type="text" autocomplete="username" placeholder="e.g. KA-SMG-101" data-popup="Enter your Officer Badge ID"
+              class="tap-target w-full px-3.5 py-2.5 text-sm rounded-xl bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)] placeholder:text-[var(--placeholder)] focus:outline-none focus:ring-2 focus:ring-[var(--primary)] font-mono uppercase" required />
+          </div>
+
+          <div class="space-y-1.5">
+            <label for="login-password" class="block text-xs font-medium text-[var(--foreground)]">Password</label>
+            <div class="relative">
+              <input id="login-password" type="password" autocomplete="current-password" placeholder="Enter password" data-popup="Enter your secret password"
+                class="tap-target w-full px-3.5 py-2.5 pr-16 text-sm rounded-xl bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)] placeholder:text-[var(--placeholder)] focus:outline-none focus:ring-2 focus:ring-[var(--primary)]" required />
+              <button type="button" id="toggle-pw-btn" data-popup="Show or hide password"
+                class="absolute right-2 top-1/2 -translate-y-1/2 text-xs font-medium text-[var(--muted-foreground)] hover:text-[var(--foreground)] px-2.5 py-2 cursor-pointer">Show</button>
+            </div>
+          </div>
+
+          <div id="login-error" class="hidden text-xs text-[var(--error)] bg-[var(--content)] border border-[var(--error)] rounded-xl px-3 py-2.5 font-medium"></div>
+          <div id="login-attempts-hint" class="hidden text-[11px] text-[var(--warning)] font-medium px-1"></div>
+
+          <button type="submit" id="login-submit-btn" data-popup="Tap to verify credentials and enter Check Post Command"
+            class="btn-liquid tap-target w-full py-3 px-4 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-sm font-semibold active:scale-[0.99] disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer">
+            <span class="liquid-wave" aria-hidden="true"></span>
+            <span id="login-btn-label" class="btn-label">Sign In to Check Post Command</span>
+          </button>
+        </form>
+
+        <!-- Account Management Actions -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-3 border-t border-[var(--card-border)]">
+          <button type="button" id="open-change-pw-login-btn" data-popup="Change password using your Officer ID"
+            class="tap-target flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-[var(--content)] border border-[var(--border)] text-xs font-semibold text-[var(--foreground)] hover:border-[var(--primary)] transition cursor-pointer">
+            <svg class="w-3.5 h-3.5 text-[var(--warning)] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            Change Password
+          </button>
+          <button type="button" id="open-partner-guest-btn" data-popup="View suspect alerts as a Hotel, Mechanic or Petrol Pump"
+            class="tap-target flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-transparent border border-[var(--border)] text-xs font-semibold text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:bg-[var(--content)] transition cursor-pointer">
+            Public Partner Portal →
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MAIN APPLICATION SHELL                                    -->
+  <!-- ========================================================= -->
+  <div id="app-shell" class="hidden min-h-[100dvh] flex flex-col">
+
+    <!-- Top Header -->
+    <header class="sticky top-0 z-40 bg-[var(--card)] border-b border-[var(--border)]">
+      <div class="header-inner max-w-7xl mx-auto px-3 sm:px-5 h-16 flex items-center justify-between gap-2">
+        <!-- Brand -->
+        <div class="flex items-center gap-2.5 min-w-0">
+          <img src="assets/logo-180.png" alt="Lakshman Rekha logo" class="w-10 h-10 rounded-xl shrink-0" />
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5">
+              <span class="text-sm font-bold leading-tight truncate text-[var(--foreground)]">Lakshman Rekha</span>
+              <span id="current-tab-chip" class="hidden sm:inline-flex text-[11px] font-semibold px-2 py-0.5 rounded-full bg-[var(--content)] text-[var(--primary)] border border-[var(--border)]">Live Map</span>
+              <span id="cloud-sync-pill" class="inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full border border-[var(--warning)] bg-[var(--content)] text-[var(--warning)] shrink-0" title="Sync status">
+                <span id="cloud-sync-dot" class="w-1.5 h-1.5 rounded-full bg-[var(--warning)]"></span>
+                <span id="cloud-sync-label">Offline Demo</span>
+              </span>
+            </div>
+            <div id="header-post-label" class="text-[11px] text-[var(--muted-foreground)] leading-tight truncate">Shivamogga District</div>
+          </div>
+        </div>
+
+        <!-- Right Controls -->
+        <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          <div class="relative" id="menu-dropdown-wrap">
+            <button type="button" id="menu-toggle-btn" aria-expanded="false" aria-haspopup="true"
+              class="tap-target inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold hover:opacity-95 transition cursor-pointer shadow-sm">
+              <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+                <line x1="3" y1="6" x2="21" y2="6"/>
+                <line x1="3" y1="12" x2="21" y2="12"/>
+                <line x1="3" y1="18" x2="21" y2="18"/>
+              </svg>
+              <span>Menu</span>
+              <span id="menu-alert-dot" class="hidden w-2 h-2 rounded-full bg-[#fef08a] shrink-0"></span>
+            </button>
+
+            <div id="menu-dropdown-panel" class="hidden menu-pop absolute right-0 mt-2 w-64 sm:w-72 rounded-2xl bg-[var(--card)] border border-[var(--border)] shadow-2xl p-2 z-50 space-y-1">
+              <div class="px-2.5 py-1.5 text-[11px] font-semibold uppercase tracking-wide text-[var(--muted-foreground)]">Navigation</div>
+              <button type="button" data-tab="map" class="menu-item tap-target w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-xs font-medium cursor-pointer transition">
+                <span class="flex items-center gap-2.5"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/></svg>Live Map</span>
+              </button>
+              <button type="button" data-tab="inspect" class="menu-item officer-only tap-target w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-xs font-medium cursor-pointer transition">
+                <span class="flex items-center gap-2.5"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>Inspect Vehicle</span>
+              </button>
+              <button type="button" data-tab="records" class="menu-item officer-only tap-target w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-xs font-medium cursor-pointer transition">
+                <span class="flex items-center gap-2.5"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>Checked List</span>
+                <span id="nav-records-count" class="px-1.5 py-0.5 rounded-md bg-[var(--content)] text-[var(--muted-foreground)] font-mono tabular-nums">0</span>
+              </button>
+              <button type="button" data-tab="report" class="menu-item officer-only tap-target w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-xs font-medium cursor-pointer transition">
+                <span class="flex items-center gap-2.5"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>Report Suspect</span>
+              </button>
+              <button type="button" data-tab="alerts" class="menu-item tap-target w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-xs font-medium cursor-pointer transition">
+                <span class="flex items-center gap-2.5"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>Suspect List & Alerts</span>
+                <span id="nav-alerts-count" class="px-1.5 py-0.5 rounded-md bg-[var(--content)] text-[var(--error)] font-mono tabular-nums">0</span>
+              </button>
+              <button type="button" data-tab="partners" class="menu-item tap-target w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-xs font-medium cursor-pointer transition">
+                <span class="flex items-center gap-2.5"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>Shimoga Partners</span>
+                <span class="px-1.5 py-0.5 rounded-md bg-[var(--content)] text-[var(--muted-foreground)] font-mono">18</span>
+              </button>
+              <div class="officer-only border-t border-[var(--card-border)] my-1.5 pt-1.5 space-y-1">
+                <div class="px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide text-[var(--muted-foreground)]">Officer Settings</div>
+                <button type="button" id="menu-profile-btn" class="tap-target w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-[var(--foreground)] hover:bg-[var(--content)] cursor-pointer transition">
+                  <svg class="w-4 h-4 text-[var(--primary)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                  Edit Profile (Photo, Name, Password)
+                </button>
+                <button type="button" id="menu-manage-officers-btn" class="head-only hidden tap-target w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-[var(--warning)] hover:bg-[var(--content)] cursor-pointer transition">
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg>
+                  Manage Officers (Head Only)
+                </button>
+              </div>
+              <div class="border-t border-[var(--card-border)] my-1.5 pt-1.5">
+                <button type="button" id="menu-logout-btn" class="tap-target w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-[var(--error)] hover:bg-[var(--content)] cursor-pointer transition">
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+                  <span id="menu-logout-label">Switch Officer / Sign Out</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <label class="tap-target inline-flex items-center gap-1 px-2 py-1.5 rounded-xl bg-[var(--content)] border border-[var(--border)] text-xs text-[var(--foreground)] shrink-0">
+            <select data-theme-select aria-label="Select theme" class="theme-select bg-transparent text-xs font-medium text-[var(--foreground)] focus:outline-none cursor-pointer max-w-[74px] sm:max-w-none">
+              <option value="dark">Dark</option>
+              <option value="light">Light</option>
+              <option value="command">Navy</option>
+              <option value="contrast">Contrast</option>
+            </select>
+          </label>
+
+          <button type="button" id="officer-badge"
+            class="officer-only tap-target hidden sm:flex items-center gap-2 px-2 py-1 rounded-xl bg-[var(--content)] border border-[var(--card-border)] hover:border-[var(--primary)] transition cursor-pointer">
+            <div id="officer-avatar" class="w-7 h-7 rounded-full bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-bold flex items-center justify-center overflow-hidden shrink-0">RK</div>
+            <div class="leading-tight text-left">
+              <div class="flex items-center gap-1">
+                <span id="officer-name-top" class="text-xs font-semibold text-[var(--foreground)]">SI Rajesh Kumar</span>
+                <span id="officer-head-pill" class="hidden text-[9px] font-bold px-1.5 py-0.5 rounded bg-[var(--content)] border border-[var(--warning)] text-[var(--warning)]">HEAD</span>
+              </div>
+              <div id="officer-id-top" class="text-[11px] font-mono text-[var(--muted-foreground)]">KA-SMG-101</div>
+            </div>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-5 py-4 space-y-4">
+
+      <!-- TAB 1: LIVE LEAFLET MAP -->
+      <section id="tab-map" class="tab-panel view-enter space-y-4">
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3">
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 sm:p-3.5">
+            <div class="text-[11px] sm:text-xs text-[var(--muted-foreground)]">Vehicles Cleared</div>
+            <div class="flex items-baseline justify-between mt-1">
+              <span id="kpi-cleared" class="text-lg sm:text-xl font-bold tabular-nums text-[var(--foreground)]">0</span>
+              <span class="text-xs text-[var(--success)] font-medium">Signed</span>
+            </div>
+          </div>
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 sm:p-3.5">
+            <div class="text-[11px] sm:text-xs text-[var(--muted-foreground)]">Active Check Posts</div>
+            <div class="flex items-baseline justify-between mt-1">
+              <span class="text-lg sm:text-xl font-bold tabular-nums text-[var(--foreground)]">6</span>
+              <span id="kpi-officers-count" class="text-xs text-[var(--primary)] font-medium">Officers Live</span>
+            </div>
+          </div>
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 sm:p-3.5">
+            <div class="text-[11px] sm:text-xs text-[var(--muted-foreground)]">Active Alerts</div>
+            <div class="flex items-baseline justify-between mt-1">
+              <span id="kpi-alerts" class="text-lg sm:text-xl font-bold tabular-nums text-[var(--error)]">0</span>
+              <span id="kpi-prize-pool" class="text-xs font-mono text-[var(--warning)] font-medium">₹0 pool</span>
+            </div>
+          </div>
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 sm:p-3.5">
+            <div class="text-[11px] sm:text-xs text-[var(--muted-foreground)]">Broadcast Reach</div>
+            <div class="flex items-baseline justify-between mt-1">
+              <span class="text-lg sm:text-xl font-bold tabular-nums text-[var(--foreground)]">18</span>
+              <span class="text-xs text-[var(--muted-foreground)]">6H · 6M · 6P</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+          <div class="lg:col-span-8 bg-[var(--card)] border border-[var(--border)] rounded-2xl overflow-hidden flex flex-col">
+            <div class="px-3.5 py-2.5 border-b border-[var(--card-border)] flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="text-sm font-semibold text-[var(--foreground)]">Shivamogga Live Map</span>
+                <span class="text-[11px] text-[var(--muted-foreground)] font-mono hidden sm:inline">13.9299° N, 75.5681° E</span>
+              </div>
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <button type="button" data-layer="posts" class="layer-btn px-2.5 py-1.5 rounded-lg text-xs font-medium border transition cursor-pointer">Posts (6)</button>
+                <button type="button" data-layer="hotels" class="layer-btn px-2.5 py-1.5 rounded-lg text-xs font-medium border transition cursor-pointer">Hotels (6)</button>
+                <button type="button" data-layer="mechanics" class="layer-btn px-2.5 py-1.5 rounded-lg text-xs font-medium border transition cursor-pointer">Mechanics (6)</button>
+                <button type="button" data-layer="pumps" class="layer-btn px-2.5 py-1.5 rounded-lg text-xs font-medium border transition cursor-pointer">Pumps (6)</button>
+              </div>
+            </div>
+
+            <div class="map-container-box relative bg-[var(--content)]">
+              <div id="shimoga-leaflet-map"></div>
+              <div class="absolute bottom-3 left-3 right-3 z-[400] flex flex-wrap items-center justify-between gap-2 pointer-events-none">
+                <button type="button" id="map-recenter-btn" class="tap-target px-3 py-1.5 rounded-xl bg-[var(--card)] border border-[var(--border)] text-xs font-semibold text-[var(--foreground)] cursor-pointer pointer-events-auto shadow-md">↺ Center City</button>
+                <button type="button" id="simulate-patrol-btn" class="officer-only tap-target px-3 py-1.5 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold cursor-pointer pointer-events-auto shadow-md">Move Live Patrol</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="lg:col-span-4 space-y-4">
+            <div id="map-detail-card" class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 space-y-3"></div>
+            <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 space-y-3">
+              <div class="flex items-center justify-between">
+                <h3 class="text-sm font-semibold text-[var(--foreground)]">Live Shared Activity</h3>
+                <span class="text-xs text-[var(--success)] font-medium">Synced</span>
+              </div>
+              <div id="live-activity-list" class="space-y-2.5 max-h-60 overflow-y-auto pr-1"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: VEHICLE INSPECTION & SIGNATURE -->
+      <section id="tab-inspect" class="tab-panel hidden view-enter space-y-4">
+        <div id="plate-gate-card" class="bg-[var(--card)] border-2 border-[var(--warning)] rounded-2xl p-4 sm:p-5 space-y-3">
+          <div class="flex flex-wrap items-start justify-between gap-2">
+            <div class="space-y-0.5">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="px-2 py-0.5 rounded-md bg-[var(--content)] border border-[var(--warning)] text-[var(--warning)] text-xs font-bold">STEP 1 · REQUIRED FIRST</span>
+                <span id="plate-gate-status" class="text-xs font-semibold text-[var(--error)]">Number plate photo not captured</span>
+              </div>
+              <h2 class="text-base font-bold text-[var(--foreground)]">Capture Vehicle Number Plate Photo</h2>
+              <p class="text-xs text-[var(--muted-foreground)]">Take a clear photo of the number plate to unlock the inspection checklist and digital signature pad.</p>
+            </div>
+            <button type="button" id="insp-plate-retake-btn" class="hidden tap-target px-3 py-1.5 rounded-xl bg-[var(--content)] border border-[var(--border)] text-xs font-medium text-[var(--foreground)] cursor-pointer">Retake Photo</button>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
+            <div class="md:col-span-5 relative rounded-xl overflow-hidden border border-[var(--border)] bg-[var(--content)] flex items-center justify-center" style="min-height: 126px;">
+              <img id="insp-plate-preview" alt="Captured vehicle number plate" class="hidden w-full h-32 object-cover" />
+              <video id="insp-plate-video" autoplay playsinline class="hidden w-full h-32 object-cover"></video>
+              <div id="insp-plate-empty" class="p-4 text-center space-y-1">
+                <svg class="w-7 h-7 mx-auto text-[var(--muted-foreground)] opacity-75" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="7" width="20" height="10" rx="2"/><path d="M6 12h.01M10 12h4M18 12h.01"/></svg>
+                <div class="text-xs font-medium text-[var(--muted-foreground)]">Number plate photo appears here</div>
+              </div>
+              <button type="button" id="insp-plate-snap-btn" class="hidden absolute bottom-2 left-1/2 -translate-x-1/2 px-3.5 py-1.5 rounded-full bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold shadow cursor-pointer">Capture Plate</button>
+            </div>
+
+            <div class="md:col-span-7 space-y-3">
+              <div class="space-y-1">
+                <label for="insp-plate-step1" class="block text-xs font-medium text-[var(--foreground)]">Vehicle Number Plate</label>
+                <input id="insp-plate-step1" type="text" placeholder="KA-14-AB-1234" class="tap-target w-full px-3 py-2 rounded-xl bg-[var(--background)] border border-[var(--border)] text-sm font-mono uppercase text-[var(--foreground)] focus:outline-none focus:ring-2 focus:ring-[var(--primary)]" />
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                <label class="tap-target flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold cursor-pointer text-center">
+                  Upload / Camera
+                  <input id="insp-plate-file" type="file" accept="image/*" capture="environment" class="hidden" />
+                </label>
+                <button type="button" id="insp-plate-webcam-btn" class="tap-target py-2.5 px-3 rounded-xl bg-[var(--content)] border border-[var(--border)] text-xs font-semibold text-[var(--foreground)] cursor-pointer">Live Camera</button>
+                <button type="button" id="insp-plate-anpr-btn" class="tap-target py-2.5 px-3 rounded-xl bg-[var(--warning)] text-black text-xs font-bold cursor-pointer">Demo plate image</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="suspect-match" role="alert" class="text-sm font-bold text-[var(--error)]"></div>
+        <div id="inspect-lock-banner" class="flex items-center gap-2.5 px-4 py-2.5 rounded-xl bg-[var(--content)] border border-[var(--border)] text-xs text-[var(--muted-foreground)]">
+          <span><strong>Inspection locked:</strong> Capture the vehicle number plate photo in Step 1 first to unlock the checklist and signature pad.</span>
+        </div>
+
+        <div id="inspect-locked-body" class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start opacity-50 pointer-events-none select-none transition-opacity duration-200">
+          <div class="lg:col-span-7 bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 sm:p-5 space-y-5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 class="text-base font-bold text-[var(--foreground)]">Step 2: Vehicle and Traveller Checks</h2>
+                <p class="text-xs text-[var(--muted-foreground)] mt-0.5">Select vehicle type to load mandatory checks.</p>
+              </div>
+              <span id="inspect-post-pill" class="px-2.5 py-1 rounded-lg bg-[var(--content)] border border-[var(--card-border)] text-xs font-medium text-[var(--foreground)]">Post: CP-01</span>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+              <button type="button" data-vtype="Car" class="vtype-btn tap-target flex items-center justify-center py-2.5 px-2 rounded-xl border text-xs font-semibold transition cursor-pointer">Car / SUV</button>
+              <button type="button" data-vtype="Bike" class="vtype-btn tap-target flex items-center justify-center py-2.5 px-2 rounded-xl border text-xs font-semibold transition cursor-pointer">Bike / 2W</button>
+              <button type="button" data-vtype="Truck" class="vtype-btn tap-target flex items-center justify-center py-2.5 px-2 rounded-xl border text-xs font-semibold transition cursor-pointer">Truck / Heavy</button>
+              <button type="button" data-vtype="Other" class="vtype-btn tap-target flex items-center justify-center py-2.5 px-2 rounded-xl border text-xs font-semibold transition cursor-pointer">Other Vehicle</button>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div class="space-y-1">
+                <label for="insp-plate" class="text-xs font-medium text-[var(--foreground)]">Vehicle Number *</label>
+                <input id="insp-plate" type="text" placeholder="KA-14-AB-1234" class="tap-target w-full px-3 py-2 rounded-xl bg-[var(--background)] border border-[var(--border)] text-sm font-mono uppercase text-[var(--foreground)]" />
+              </div>
+              <div class="space-y-1">
+                <label for="insp-driver" class="text-xs font-medium text-[var(--foreground)]">Driver Name *</label>
+                <input id="insp-driver" type="text" placeholder="e.g. Suresh Shetty" class="tap-target w-full px-3 py-2 rounded-xl bg-[var(--background)] border border-[var(--border)] text-sm text-[var(--foreground)]" />
+              </div>
+              <div class="space-y-1">
+                <label for="insp-phone" class="text-xs font-medium text-[var(--foreground)]">Driver Phone</label>
+                <input id="insp-phone" type="tel" placeholder="+91 98450 XXXXX" class="tap-target w-full px-3 py-2 rounded-xl bg-[var(--background)] border border-[var(--border)] text-sm text-[var(--foreground)]" />
+              </div>
+              <div class="space-y-1">
+                <label for="insp-post" class="text-xs font-medium text-[var(--foreground)]">Check Post</label>
+                <select id="insp-post" class="tap-target w-full px-3 py-2 rounded-xl bg-[var(--background)] border border-[var(--border)] text-sm text-[var(--foreground)]"></select>
+              </div>
+              <div class="space-y-1 sm:col-span-2">
+                <label for="insp-route" class="text-xs font-medium text-[var(--foreground)]">Route / Cargo / Make Note</label>
+                <input id="insp-route" type="text" placeholder="e.g. White Swift Dzire · Sagara → Shivamogga" class="tap-target w-full px-3 py-2 rounded-xl bg-[var(--background)] border border-[var(--border)] text-sm text-[var(--foreground)]" />
+              </div>
+            </div>
+
+            <div class="space-y-3 pt-3 border-t border-[var(--card-border)]">
+              <div class="flex items-center justify-between gap-2">
+                <h3 id="checklist-title" class="text-sm font-semibold text-[var(--foreground)]">Car check post inspection</h3>
+                <div class="flex items-center gap-2 shrink-0">
+                  <button type="button" id="check-all-btn" class="text-xs font-medium text-[var(--primary)] hover:underline cursor-pointer">Check All</button>
+                  <span id="checklist-progress-label" class="text-xs font-mono font-semibold tabular-nums">0/6</span>
+                </div>
+              </div>
+              <div class="w-full h-2 rounded-full bg-[var(--content)] overflow-hidden border border-[var(--card-border)]">
+                <div id="checklist-progress-bar" class="h-full bg-[var(--success)] transition-all duration-200" style="width: 0%"></div>
+              </div>
+              <div id="checklist-items" class="space-y-2"></div>
+            </div>
+          </div>
+
+          <div class="lg:col-span-5 space-y-4">
+            <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 sm:p-5 space-y-4">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <h3 class="text-sm font-bold text-[var(--foreground)]">Officer Digital Signature</h3>
+                  <p class="text-xs text-[var(--muted-foreground)] mt-0.5">Draw or load your saved signature.</p>
+                </div>
+                <span id="sig-officer-code" class="text-xs font-mono px-2 py-1 rounded-lg bg-[var(--content)] border border-[var(--card-border)] text-[var(--primary)] font-semibold shrink-0">KA-SMG-101</span>
+              </div>
+              <div class="space-y-2">
+                <div class="relative rounded-xl border-2 border-dashed border-[var(--border)] bg-[var(--background)] overflow-hidden">
+                  <canvas id="signature-pad" class="sig-canvas w-full block" style="height: 165px;"></canvas>
+                  <div id="sig-placeholder" class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none text-[var(--placeholder)] text-xs">
+                    <span>Sign here with finger or mouse</span>
+                  </div>
+                </div>
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div class="flex items-center gap-2">
+                    <button type="button" id="sig-load-saved-btn" class="tap-target px-2.5 py-1.5 rounded-lg bg-[var(--content)] border border-[var(--border)] text-xs font-medium text-[var(--foreground)] cursor-pointer">Use Saved</button>
+                    <button type="button" id="sig-save-profile-btn" class="tap-target px-2.5 py-1.5 rounded-lg bg-[var(--content)] border border-[var(--border)] text-xs font-medium text-[var(--muted-foreground)] cursor-pointer">Save to Profile</button>
+                  </div>
+                  <button type="button" id="sig-clear-btn" class="tap-target px-2.5 py-1.5 rounded-lg text-xs font-medium text-[var(--error)] cursor-pointer">Clear</button>
+                </div>
+              </div>
+              <textarea id="insp-notes" rows="2" placeholder="Optional inspection remarks..." class="w-full px-3 py-2 rounded-xl bg-[var(--background)] border border-[var(--border)] text-xs text-[var(--foreground)] resize-none"></textarea>
+              <div class="space-y-2">
+                <button type="button" id="approve-vehicle-btn" class="tap-target w-full py-2.5 px-4 rounded-xl bg-[var(--success)] text-white text-sm font-semibold hover:opacity-95 cursor-pointer">✓ Approve Vehicle & Save</button>
+                <button type="button" id="flag-suspect-shortcut-btn" class="tap-target w-full py-2.5 px-4 rounded-xl bg-[var(--content)] border border-[var(--error)] text-[var(--error)] text-sm font-semibold cursor-pointer">⚠ Detect Suspect → Report & Broadcast</button>
+              </div>
+            </div>
+            <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold text-[var(--foreground)]">My Registered Signature</span>
+                <span id="profile-sig-hash" class="text-xs font-mono text-[var(--muted-foreground)]"></span>
+              </div>
+              <div class="p-2 rounded-xl bg-[#ffffff] border border-[var(--card-border)] flex items-center justify-center">
+                <img id="profile-sig-img" alt="Saved officer signature" class="max-h-14 object-contain" />
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: SHARED CHECKED RECORDS LOG -->
+      <section id="tab-records" class="tab-panel hidden view-enter space-y-4">
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="text-base font-bold text-[var(--foreground)]">All Officers Checked List</h2>
+              <p class="text-xs text-[var(--muted-foreground)] mt-0.5">Live shared log of every inspected vehicle and digital signature.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+              <input id="records-search" type="text" placeholder="Search plate, driver, officer..." class="tap-target flex-1 sm:w-52 px-3 py-1.5 rounded-xl bg-[var(--background)] border border-[var(--border)] text-xs text-[var(--foreground)]" />
+              <select id="records-filter-type" class="tap-target px-2.5 py-1.5 rounded-xl bg-[var(--background)] border border-[var(--border)] text-xs text-[var(--foreground)]">
+                <option value="ALL">All Vehicles</option>
+                <option value="Car">Car / SUV</option>
+                <option value="Bike">Bike / 2W</option>
+                <option value="Truck">Truck / Heavy</option>
+                <option value="Other">Other</option>
+              </select>
+              <select id="records-filter-officer" class="tap-target px-2.5 py-1.5 rounded-xl bg-[var(--background)] border border-[var(--border)] text-xs text-[var(--foreground)]"></select>
+              <div class="flex items-center rounded-xl border border-[var(--border)] bg-[var(--content)] p-0.5">
+                <button type="button" data-rec-view="cards" class="rec-view-btn px-2.5 py-1.5 rounded-lg text-xs font-medium cursor-pointer">Cards</button>
+                <button type="button" data-rec-view="table" class="rec-view-btn px-2.5 py-1.5 rounded-lg text-xs font-medium cursor-pointer">Table</button>
+              </div>
+            </div>
+          </div>
+          <div id="records-officer-summary" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 pt-2 border-t border-[var(--card-border)]"></div>
+        </div>
+        <div id="records-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></div>
+        <div id="records-table-wrap" class="hidden bg-[var(--card)] border border-[var(--border)] rounded-2xl overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="bg-[var(--content)] border-b border-[var(--border)] text-[var(--muted-foreground)]">
+                  <th class="py-2.5 px-3 font-semibold whitespace-nowrap">Vehicle & Plate</th>
+                  <th class="py-2.5 px-3 font-semibold whitespace-nowrap">Driver / Post</th>
+                  <th class="py-2.5 px-3 font-semibold">Checked List</th>
+                  <th class="py-2.5 px-3 font-semibold whitespace-nowrap">Checked By</th>
+                  <th class="py-2.5 px-3 font-semibold whitespace-nowrap">Signature</th>
+                  <th class="py-2.5 px-3 font-semibold whitespace-nowrap">Pass</th>
+                </tr>
+              </thead>
+              <tbody id="records-table-body" class="divide-y divide-[var(--card-border)]"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: REPORT SUSPECT VEHICLE -->
+      <section id="tab-report" class="tab-panel hidden view-enter space-y-4">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+          <div class="lg:col-span-7 bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 sm:p-5 space-y-4">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <h2 class="text-base font-bold text-[var(--foreground)]">Report Suspect & Auto-Broadcast</h2>
+                <p class="text-xs text-[var(--muted-foreground)] mt-0.5">Sends vehicle photo, plate photo, and cash prize to all <strong>18 Hotels, Mechanics & Petrol Pumps</strong>.</p>
+              </div>
+              <span class="px-2.5 py-1 rounded-lg bg-[var(--content)] border border-[var(--error)] text-[var(--error)] text-xs font-semibold shrink-0">Shimoga-Wide</span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div class="space-y-1">
+                <label for="rep-plate" class="text-xs font-medium text-[var(--foreground)]">Suspect Vehicle Number *</label>
+                <input id="rep-plate" type="text" placeholder="KA-14-XX-9999" class="tap-target w-full px-3 py-2 rounded-xl bg-[var(--background)] border border-[var(--border)] text-sm font-mono uppercase text-[var(--foreground)]" />
+              </div>
+              <div class="space-y-1">
+                <label for="rep-type" class="text-xs font-medium text-[var(--foreground)]">Vehicle Type</label>
+                <select id="rep-type" class="tap-target w-full px-3 py-2 rounded-xl bg-[var(--background)] border border-[var(--border)] text-sm text-[var(--foreground)]">
+                  <option value="Car">Car / SUV</option>
+                  <option value="Bike">Bike / Two-Wheeler</option>
+                  <option value="Truck">Truck / Heavy Vehicle</option>
+                  <option value="Other">Other</option>
+                </select>
+              </div>
+              <div class="space-y-1">
+                <label for="rep-model" class="text-xs font-medium text-[var(--foreground)]">Color & Model *</label>
+                <input id="rep-model" type="text" placeholder="e.g. Black Mahindra Scorpio" class="tap-target w-full px-3 py-2 rounded-xl bg-[var(--background)] border border-[var(--border)] text-sm text-[var(--foreground)]" />
+              </div>
+              <div class="space-y-1">
+                <label for="rep-reason" class="text-xs font-medium text-[var(--foreground)]">Reason</label>
+                <select id="rep-reason" class="tap-target w-full px-3 py-2 rounded-xl bg-[var(--background)] border border-[var(--border)] text-sm text-[var(--foreground)]">
+                  <option value="Check Post Evasion">Check Post Evasion</option>
+                  <option value="Stolen Vehicle">Stolen Vehicle</option>
+                  <option value="Fake Number Plate">Fake / Tampered Number Plate</option>
+                  <option value="Illegal Cargo / Smuggling">Illegal Cargo / Smuggling</option>
+                  <option value="Hit & Run Suspect">Hit & Run Suspect</option>
+                  <option value="Wanted Criminal Sighting">Wanted Criminal Sighting</option>
+                </select>
+              </div>
+              <div class="space-y-1">
+                <label for="rep-post" class="text-xs font-medium text-[var(--foreground)]">Last Seen Post</label>
+                <select id="rep-post" class="tap-target w-full px-3 py-2 rounded-xl bg-[var(--background)] border border-[var(--border)] text-sm text-[var(--foreground)]"></select>
+              </div>
+              <div class="space-y-1">
+                <label for="rep-priority" class="text-xs font-medium text-[var(--foreground)]">Threat Level</label>
+                <select id="rep-priority" class="tap-target w-full px-3 py-2 rounded-xl bg-[var(--background)] border border-[var(--border)] text-sm text-[var(--foreground)]">
+                  <option value="Critical">Critical (High Risk)</option>
+                  <option value="High" selected>High Priority</option>
+                  <option value="Medium">Medium / Watchlist</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="p-3.5 rounded-xl bg-[var(--content)] border border-[var(--card-border)] space-y-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <label for="rep-reward" class="text-xs font-semibold text-[var(--foreground)]">Cash Prize Reward</label>
+                <span id="rep-reward-display" class="text-sm font-bold font-mono text-[var(--warning)] tabular-nums">₹25,000</span>
+              </div>
+              <div class="flex flex-wrap gap-1.5">
+                <button type="button" data-reward="5000" class="reward-chip tap-target px-2.5 py-1 rounded-lg border text-xs font-mono font-medium cursor-pointer">₹5,000</button>
+                <button type="button" data-reward="10000" class="reward-chip tap-target px-2.5 py-1 rounded-lg border text-xs font-mono font-medium cursor-pointer">₹10,000</button>
+                <button type="button" data-reward="25000" class="reward-chip tap-target px-2.5 py-1 rounded-lg border text-xs font-mono font-medium cursor-pointer">₹25,000</button>
+                <button type="button" data-reward="50000" class="reward-chip tap-target px-2.5 py-1 rounded-lg border text-xs font-mono font-medium cursor-pointer">₹50,000</button>
+                <input id="rep-reward" type="number" min="1000" step="1000" value="25000" class="tap-target w-28 px-2.5 py-1 rounded-lg bg-[var(--background)] border border-[var(--border)] text-xs font-mono text-[var(--foreground)]" />
+              </div>
+            </div>
+
+            <textarea id="rep-notes" rows="2" placeholder="Identifying details / direction / warning..." class="w-full px-3 py-2 rounded-xl bg-[var(--background)] border border-[var(--border)] text-xs text-[var(--foreground)] resize-none"></textarea>
+
+            <button type="button" id="submit-suspect-btn" class="tap-target w-full py-3 px-4 rounded-xl bg-[var(--error)] text-white text-sm font-bold hover:opacity-95 cursor-pointer">
+              Report Suspect & Share Photos to All 18 Merchants
+            </button>
+          </div>
+
+          <div class="lg:col-span-5 space-y-4">
+            <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 space-y-2.5">
+              <div class="flex items-center justify-between">
+                <h3 class="text-sm font-bold text-[var(--foreground)]">1. Number Plate Photo *</h3>
+                <span id="rep-plate-photo-badge" class="text-xs font-medium text-[var(--muted-foreground)]">Required</span>
+              </div>
+              <div class="relative rounded-xl overflow-hidden border border-[var(--border)] bg-[var(--content)] flex items-center justify-center" style="min-height: 100px;">
+                <img id="rep-plate-photo-preview" alt="Suspect number plate" class="hidden w-full h-28 object-cover" />
+                <div id="rep-plate-photo-empty" class="p-3 text-center text-xs text-[var(--muted-foreground)]">Auto-filled from Step 1 or capture below.</div>
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                <label class="tap-target flex items-center justify-center py-2 px-2 rounded-xl bg-[var(--content)] border border-[var(--border)] text-xs font-medium text-[var(--foreground)] cursor-pointer text-center">
+                  Upload Plate
+                  <input id="rep-plate-photo-file" type="file" accept="image/*" capture="environment" class="hidden" />
+                </label>
+                <button type="button" id="rep-gen-plate-btn" class="tap-target py-2 px-2 rounded-xl bg-[var(--warning)] text-black text-xs font-semibold cursor-pointer">Demo plate image</button>
+              </div>
+            </div>
+
+            <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 space-y-3">
+              <div class="flex items-center justify-between">
+                <h3 class="text-sm font-bold text-[var(--foreground)]">2. Full Vehicle Photo *</h3>
+                <span class="text-xs text-[var(--muted-foreground)]">Sent to Merchants</span>
+              </div>
+              <div class="relative rounded-xl overflow-hidden border border-[var(--border)] bg-[var(--content)] flex items-center justify-center" style="min-height: 170px;">
+                <img id="rep-photo-preview" alt="Suspect vehicle" class="hidden w-full h-44 object-cover" />
+                <video id="rep-webcam-video" autoplay playsinline class="hidden w-full h-44 object-cover"></video>
+                <div id="rep-photo-empty" class="p-5 text-center text-xs text-[var(--muted-foreground)]">Upload, take live photo, or click Demo photo.</div>
+                <button type="button" id="rep-snap-webcam-btn" class="hidden absolute bottom-3 left-1/2 -translate-x-1/2 px-4 py-1.5 rounded-full bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold shadow cursor-pointer">Capture Frame</button>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                <label class="tap-target flex items-center justify-center py-2 px-2 rounded-xl bg-[var(--content)] border border-[var(--border)] text-xs font-medium text-[var(--foreground)] cursor-pointer text-center">
+                  Upload Photo
+                  <input id="rep-photo-file" type="file" accept="image/*" capture="environment" class="hidden" />
+                </label>
+                <button type="button" id="rep-open-webcam-btn" class="tap-target py-2 px-2 rounded-xl bg-[var(--content)] border border-[var(--border)] text-xs font-medium text-[var(--foreground)] cursor-pointer">Live Camera</button>
+                <button type="button" id="rep-gen-cam-btn" class="tap-target py-2 px-2 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold cursor-pointer">Demo photo</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 5: SUSPECT LIST, ALERTS & SHARE -->
+      <section id="tab-alerts" class="tab-panel hidden view-enter space-y-4">
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="text-base font-bold text-[var(--foreground)]">Suspect List, Alerts & Share</h2>
+              <p class="text-xs text-[var(--muted-foreground)] mt-0.5">Share alerts directly via WhatsApp or native Share.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <select id="alerts-filter-officer" class="tap-target px-2.5 py-1.5 rounded-xl bg-[var(--background)] border border-[var(--border)] text-xs text-[var(--foreground)]"></select>
+              <select id="alerts-filter-status" class="tap-target px-2.5 py-1.5 rounded-xl bg-[var(--background)] border border-[var(--border)] text-xs text-[var(--foreground)]">
+                <option value="ALL">All Statuses</option>
+                <option value="Active">Active Broadcast</option>
+                <option value="Sighting Reported">Sighting Reported</option>
+                <option value="Captured">Captured & Awarded</option>
+              </select>
+              <button type="button" id="alerts-new-btn" class="officer-only tap-target px-3 py-1.5 rounded-xl bg-[var(--error)] text-white text-xs font-semibold cursor-pointer">+ Report</button>
+            </div>
+          </div>
+          <div id="alerts-officer-summary" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 pt-2 border-t border-[var(--card-border)]"></div>
+        </div>
+        <div id="alerts-list" class="grid grid-cols-1 lg:grid-cols-2 gap-4"></div>
+      </section>
+
+      <!-- TAB 6: PARTNERS DIRECTORY -->
+      <section id="tab-partners" class="tab-panel hidden view-enter space-y-4">
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-base font-bold text-[var(--foreground)]">Shivamogga Partner Network</h2>
+            <p class="text-xs text-[var(--muted-foreground)] mt-0.5">Tap Edit to update the phone number. Use Call or WhatsApp buttons to share active alerts.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button type="button" data-pcat="ALL" class="pcat-btn tap-target px-3 py-1.5 rounded-lg text-xs font-medium border cursor-pointer">All (18)</button>
+            <button type="button" data-pcat="Hotel" class="pcat-btn tap-target px-3 py-1.5 rounded-lg text-xs font-medium border cursor-pointer">Hotels (6)</button>
+            <button type="button" data-pcat="Mechanic" class="pcat-btn tap-target px-3 py-1.5 rounded-lg text-xs font-medium border cursor-pointer">Mechanics (6)</button>
+            <button type="button" data-pcat="Petrol Pump" class="pcat-btn tap-target px-3 py-1.5 rounded-lg text-xs font-medium border cursor-pointer">Pumps (6)</button>
+          </div>
+        </div>
+        <div id="partners-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
+      </section>
+
+    </main>
+
+    <footer class="border-t border-[var(--card-border)] py-3 px-4 mt-4">
+      <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--muted-foreground)]">
+        <span>Lakshman Rekha · Shivamogga Check Post & Citizen Alert Network (KA-14)</span>
+        <button type="button" id="reset-demo-btn" class="text-[var(--link)] hover:underline cursor-pointer">Reset Demo Data</button>
+      </div>
+    </footer>
+
+    <!-- Fixed Mobile Bottom Navigation Bar (phones only) -->
+    <nav id="mobile-bottom-nav" class="md:hidden fixed bottom-0 inset-x-0 z-50 bg-[var(--card)] border-t border-[var(--border)] flex items-stretch justify-around">
+      <button type="button" data-mob-tab="map" class="mob-nav-btn flex-1 flex flex-col items-center justify-center py-2 gap-1 text-[10px] font-semibold text-[var(--muted-foreground)] cursor-pointer">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/></svg>
+        <span>Map</span>
+      </button>
+      <button type="button" data-mob-tab="inspect" class="mob-nav-btn officer-only flex-1 flex flex-col items-center justify-center py-2 gap-1 text-[10px] font-semibold text-[var(--muted-foreground)] cursor-pointer">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+        <span>Inspect</span>
+      </button>
+      <button type="button" data-mob-tab="alerts" class="mob-nav-btn flex-1 flex flex-col items-center justify-center py-2 gap-1 text-[10px] font-semibold text-[var(--muted-foreground)] cursor-pointer relative">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+        <span>Alerts</span>
+        <span id="mob-alerts-dot" class="hidden absolute top-1.5 right-[28%] w-2 h-2 rounded-full bg-[var(--error)]"></span>
+      </button>
+      <button type="button" data-mob-tab="partners" class="mob-nav-btn flex-1 flex flex-col items-center justify-center py-2 gap-1 text-[10px] font-semibold text-[var(--muted-foreground)] cursor-pointer">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+        <span>Partners</span>
+      </button>
+      <button type="button" id="mob-menu-trigger" class="mob-nav-btn flex-1 flex flex-col items-center justify-center py-2 gap-1 text-[10px] font-semibold text-[var(--muted-foreground)] cursor-pointer">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        <span>Menu</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODALS                                                    -->
+  <!-- ========================================================= -->
+
+  <!-- Officer Profile Modal -->
+  <div id="profile-modal" class="hidden fixed inset-0 z-[100] bg-black/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+    <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl max-h-[90dvh] overflow-y-auto">
+      <div class="flex items-start justify-between gap-2">
+        <div>
+          <h3 class="text-base font-bold text-[var(--foreground)]">Officer Profile Settings</h3>
+          <p class="text-xs text-[var(--muted-foreground)] mt-0.5">Update your profile photo, display name, or password.</p>
+        </div>
+        <button type="button" data-close-modal="profile-modal" class="text-[var(--muted-foreground)] text-xl leading-none px-2 cursor-pointer">×</button>
+      </div>
+      <div class="flex items-center gap-4 p-3 rounded-xl bg-[var(--content)] border border-[var(--card-border)]">
+        <div id="prof-avatar-preview" class="w-16 h-16 rounded-full bg-[var(--primary)] text-[var(--primary-foreground)] text-lg font-bold flex items-center justify-center overflow-hidden shrink-0">RK</div>
+        <div class="space-y-1.5 flex-1">
+          <div class="text-xs font-semibold text-[var(--foreground)]">Profile Photo</div>
+          <div class="flex flex-wrap gap-2">
+            <label class="tap-target inline-flex items-center px-3 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold cursor-pointer">
+              Upload Photo
+              <input id="prof-photo-file" type="file" accept="image/*" class="hidden" />
+            </label>
+            <button type="button" id="prof-photo-remove-btn" class="tap-target px-2.5 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)] text-xs text-[var(--muted-foreground)] cursor-pointer">Remove</button>
+          </div>
+        </div>
+      </div>
+      <div class="space-y-3">
+        <div class="space-y-1">
+          <label for="prof-name-input" class="text-xs font-medium text-[var(--foreground)]">Display Name</label>
+          <input id="prof-name-input" type="text" class="tap-target w-full px-3 py-2 rounded-xl bg-[var(--background)] border border-[var(--border)] text-sm text-[var(--foreground)]" />
+        </div>
+        <div class="border-t border-[var(--card-border)] pt-3 space-y-2.5">
+          <div class="text-xs font-semibold text-[var(--foreground)]">Change Password (Optional)</div>
+          <input id="prof-old-pw" type="password" placeholder="Current password" class="tap-target w-full px-3 py-2 rounded-xl bg-[var(--background)] border border-[var(--border)] text-xs text-[var(--foreground)]" />
+          <input id="prof-new-pw" type="password" placeholder="New password (min 4 chars)" class="tap-target w-full px-3 py-2 rounded-xl bg-[var(--background)] border border-[var(--border)] text-xs text-[var(--foreground)]" />
+          <input id="prof-confirm-pw" type="password" placeholder="Confirm new password" class="tap-target w-full px-3 py-2 rounded-xl bg-[var(--background)] border border-[var(--border)] text-xs text-[var(--foreground)]" />
+        </div>
+      </div>
+      <div class="flex items-center justify-end gap-2 pt-2 border-t border-[var(--card-border)]">
+        <button type="button" data-close-modal="profile-modal" class="tap-target px-3 py-2 rounded-xl border border-[var(--border)] text-xs font-medium text-[var(--muted-foreground)] cursor-pointer">Cancel</button>
+        <button type="button" id="prof-save-btn" class="tap-target px-4 py-2 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold cursor-pointer">Save Changes</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Head Officer Management Modal -->
+  <div id="manage-officers-modal" class="hidden fixed inset-0 z-[100] bg-black/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+    <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl max-w-2xl w-full p-5 space-y-4 shadow-2xl max-h-[90dvh] overflow-y-auto">
+      <div class="flex items-start justify-between gap-2">
+        <div>
+          <span class="px-2 py-0.5 rounded bg-[var(--content)] border border-[var(--warning)] text-[var(--warning)] text-[10px] font-bold uppercase">Head Officer Authority</span>
+          <h3 class="text-base font-bold text-[var(--foreground)] mt-1">Manage Check Post Officers</h3>
+          <p class="text-xs text-[var(--muted-foreground)]">Add new officers or remove subordinate officers.</p>
+        </div>
+        <button type="button" data-close-modal="manage-officers-modal" class="text-[var(--muted-foreground)] text-xl leading-none px-2 cursor-pointer">×</button>
+      </div>
+      <div class="p-3.5 rounded-xl bg-[var(--content)] border border-[var(--card-border)] space-y-3">
+        <div class="text-xs font-semibold text-[var(--foreground)]">+ Add New Officer</div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <input id="new-off-id" type="text" placeholder="Officer ID (e.g. KA-SMG-105)" class="tap-target px-3 py-2 rounded-xl bg-[var(--background)] border border-[var(--border)] text-xs font-mono uppercase text-[var(--foreground)]" />
+          <input id="new-off-name" type="text" placeholder="Full Name" class="tap-target px-3 py-2 rounded-xl bg-[var(--background)] border border-[var(--border)] text-xs text-[var(--foreground)]" />
+          <input id="new-off-rank" type="text" placeholder="Rank (e.g. Constable / ASI)" class="tap-target px-3 py-2 rounded-xl bg-[var(--background)] border border-[var(--border)] text-xs text-[var(--foreground)]" />
+          <input id="new-off-pw" type="password" placeholder="Initial Password" class="tap-target px-3 py-2 rounded-xl bg-[var(--background)] border border-[var(--border)] text-xs text-[var(--foreground)]" />
+          <select id="new-off-post" class="tap-target px-3 py-2 rounded-xl bg-[var(--background)] border border-[var(--border)] text-xs text-[var(--foreground)]"></select>
+          <select id="new-off-role" class="tap-target px-3 py-2 rounded-xl bg-[var(--background)] border border-[var(--border)] text-xs text-[var(--foreground)]">
+            <option value="staff">Staff Officer</option>
+            <option value="head">Head Officer (of assigned post)</option>
+          </select>
+        </div>
+        <button type="button" id="add-officer-submit-btn" class="tap-target w-full sm:w-auto px-4 py-2 rounded-xl bg-[var(--success)] text-white text-xs font-semibold cursor-pointer">Add Officer Account</button>
+      </div>
+      <div class="space-y-2">
+        <div class="text-xs font-semibold text-[var(--foreground)]">Active Officers Roster</div>
+        <div id="manage-officers-list" class="space-y-2"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Login Change Password Modal -->
+  <div id="login-pw-modal" class="hidden fixed inset-0 z-[100] bg-black/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+    <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl max-w-sm w-full p-5 space-y-4 shadow-2xl">
+      <div class="flex items-start justify-between">
+        <div>
+          <h3 class="text-base font-bold text-[var(--foreground)]">Change Password</h3>
+          <p class="text-xs text-[var(--muted-foreground)] mt-0.5">Verify your Officer ID and current password.</p>
+        </div>
+        <button type="button" data-close-modal="login-pw-modal" class="text-[var(--muted-foreground)] text-xl leading-none px-2 cursor-pointer">×</button>
+      </div>
+      <div class="space-y-2.5">
+        <input id="lpw-id" type="text" placeholder="Officer ID (e.g. KA-SMG-101)" class="tap-target w-full px-3 py-2 rounded-xl bg-[var(--background)] border border-[var(--border)] text-xs font-mono uppercase text-[var(--foreground)]" />
+        <input id="lpw-old" type="password" placeholder="Current password" class="tap-target w-full px-3 py-2 rounded-xl bg-[var(--background)] border border-[var(--border)] text-xs text-[var(--foreground)]" />
+        <input id="lpw-new" type="password" placeholder="New password (min 4 chars)" class="tap-target w-full px-3 py-2 rounded-xl bg-[var(--background)] border border-[var(--border)] text-xs text-[var(--foreground)]" />
+      </div>
+      <div class="flex justify-end gap-2">
+        <button type="button" data-close-modal="login-pw-modal" class="tap-target px-3 py-2 rounded-xl border border-[var(--border)] text-xs text-[var(--muted-foreground)] cursor-pointer">Cancel</button>
+        <button type="button" id="lpw-save-btn" class="tap-target px-4 py-2 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold cursor-pointer">Update Password</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Edit Partner Contact Modal -->
+  <div id="partner-edit-modal" class="hidden fixed inset-0 z-[100] bg-black/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+    <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl max-w-sm w-full p-5 space-y-4 shadow-2xl">
+      <div class="flex items-start justify-between">
+        <div>
+          <h3 id="pe-title" class="text-base font-bold text-[var(--foreground)]">Edit Partner Contact</h3>
+          <p class="text-xs text-[var(--muted-foreground)] mt-0.5">Save verified phone number.</p>
+        </div>
+        <button type="button" data-close-modal="partner-edit-modal" class="text-[var(--muted-foreground)] text-xl leading-none px-2 cursor-pointer">×</button>
+      </div>
+      <div class="space-y-3">
+        <div class="space-y-1">
+          <label for="pe-phone" class="text-xs font-medium text-[var(--foreground)]">Phone / WhatsApp Number</label>
+          <input id="pe-phone" type="tel" placeholder="+91 98450 XXXXX" class="tap-target w-full px-3 py-2 rounded-xl bg-[var(--background)] border border-[var(--border)] text-xs text-[var(--foreground)]" />
+        </div>
+      </div>
+      <div class="flex justify-end gap-2">
+        <button type="button" data-close-modal="partner-edit-modal" class="tap-target px-3 py-2 rounded-xl border border-[var(--border)] text-xs text-[var(--muted-foreground)] cursor-pointer">Cancel</button>
+        <button type="button" id="pe-save-btn" class="tap-target px-4 py-2 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold cursor-pointer">Save Contact</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Broadcast Progress Modal -->
+  <div id="broadcast-modal" class="hidden fixed inset-0 z-[100] bg-black/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+    <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl max-w-lg w-full p-5 space-y-4 shadow-2xl">
+      <div class="flex items-start justify-between gap-2">
+        <div>
+          <h3 class="text-base font-bold text-[var(--foreground)]">Broadcast (simulated)</h3>
+          <p id="bc-modal-sub" class="text-xs text-[var(--muted-foreground)] mt-0.5"></p>
+        </div>
+        <button type="button" data-close-modal="broadcast-modal" class="text-[var(--muted-foreground)] text-xl leading-none px-2 cursor-pointer">×</button>
+      </div>
+      <div id="bc-packet-preview" class="grid grid-cols-2 gap-2.5 p-2.5 rounded-xl bg-[var(--content)] border border-[var(--card-border)]"></div>
+      <div class="w-full h-2.5 rounded-full bg-[var(--content)] overflow-hidden border border-[var(--card-border)]">
+        <div id="bc-progress-bar" class="h-full bg-[var(--error)] transition-all duration-300" style="width: 0%"></div>
+      </div>
+      <div id="bc-partner-feed" class="space-y-1.5 max-h-52 overflow-y-auto pr-1 text-xs"></div>
+      <div class="flex items-center justify-end gap-2 pt-2 border-t border-[var(--card-border)]">
+        <button type="button" id="bc-view-map-btn" class="tap-target px-3.5 py-2 rounded-xl bg-[var(--content)] border border-[var(--border)] text-xs font-semibold text-[var(--foreground)] cursor-pointer">View Map</button>
+        <button type="button" id="bc-done-btn" class="tap-target px-4 py-2 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold cursor-pointer">Go to Alerts</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Report Sighting Modal -->
+  <div id="sighting-modal" class="hidden fixed inset-0 z-[100] bg-black/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+    <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl">
+      <div class="flex items-start justify-between gap-2">
+        <div>
+          <h3 class="text-base font-bold text-[var(--foreground)]">Report Sighting & Claim Cash Prize</h3>
+          <p id="sighting-modal-sub" class="text-xs text-[var(--muted-foreground)] mt-0.5"></p>
+        </div>
+        <button type="button" data-close-modal="sighting-modal" class="text-[var(--muted-foreground)] text-xl leading-none px-2 cursor-pointer">×</button>
+      </div>
+      <div class="space-y-3">
+        <select id="sight-partner" class="tap-target w-full px-3 py-2 rounded-xl bg-[var(--background)] border border-[var(--border)] text-xs text-[var(--foreground)]"></select>
+        <input id="sight-phone" type="tel" placeholder="Contact Phone *" class="tap-target w-full px-3 py-2 rounded-xl bg-[var(--background)] border border-[var(--border)] text-xs text-[var(--foreground)]" />
+        <textarea id="sight-note" rows="2" placeholder="Exact sighting location / direction *" class="w-full px-3 py-2 rounded-xl bg-[var(--background)] border border-[var(--border)] text-xs text-[var(--foreground)] resize-none"></textarea>
+      </div>
+      <div class="flex justify-end gap-2">
+        <button type="button" data-close-modal="sighting-modal" class="tap-target px-3 py-2 rounded-xl border border-[var(--border)] text-xs text-[var(--muted-foreground)] cursor-pointer">Cancel</button>
+        <button type="button" id="submit-sighting-btn" class="tap-target px-4 py-2 rounded-xl bg-[var(--warning)] text-black text-xs font-bold cursor-pointer">Submit Sighting</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Printable Digital Clearance Pass Modal -->
+  <div id="pass-modal" class="hidden fixed inset-0 z-[100] bg-black/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+    <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl max-w-lg w-full p-5 space-y-4 shadow-2xl max-h-[90dvh] overflow-y-auto">
+      <div id="print-pass-area" class="space-y-4"></div>
+      <div class="no-print flex items-center justify-end gap-2 pt-2 border-t border-[var(--card-border)]">
+        <button type="button" data-close-modal="pass-modal" class="tap-target px-3 py-2 rounded-xl border border-[var(--border)] text-xs font-medium text-[var(--muted-foreground)] cursor-pointer">Close</button>
+        <button type="button" onclick="window.print()" class="tap-target px-4 py-2 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold cursor-pointer">Print Pass</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Enlarged Photo Lightbox -->
+  <div id="photo-lightbox" class="hidden fixed inset-0 z-[110] bg-black/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+    <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl max-w-2xl w-full p-4 space-y-3 shadow-2xl">
+      <div class="flex items-center justify-between gap-2">
+        <h3 id="lightbox-title" class="text-sm font-bold text-[var(--foreground)]">Evidence Photo</h3>
+        <button type="button" data-close-modal="photo-lightbox" class="text-[var(--muted-foreground)] text-xl leading-none px-2 cursor-pointer">×</button>
+      </div>
+      <div class="rounded-xl overflow-hidden bg-[var(--content)] border border-[var(--card-border)] flex items-center justify-center">
+        <img id="lightbox-img" alt="Evidence photo" class="max-h-[70dvh] w-full object-contain" />
+      </div>
+    </div>
+  </div>
+
+  <script src="js/config.js"></script>
+  <script src="js/app.js"></script>
+
+</body>
+</html>
